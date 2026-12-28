@@ -1,0 +1,43 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><title>Suivi</title>
+<style>
+:root{--bg:#f5f7fa;--card:#fff;--ink:#16202c;--mut:#5b6877;--line:#dde3ea;--acc:#1769c2;--soft:#e8f1fc}
+@media(prefers-color-scheme:dark){:root{--bg:#10161d;--card:#19212b;--ink:#e8edf3;--mut:#9dabba;--line:#2c3743;--acc:#6db0ff;--soft:#1d3046}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"Segoe UI",sans-serif}
+main{max-width:1180px;margin:auto;padding:20px 16px 60px}h1{font-size:1.5rem;margin:0 0 2px}.mut{color:var(--mut)}
+.bar{position:sticky;top:0;background:var(--bg);padding:12px 0;z-index:2;display:flex;flex-wrap:wrap;gap:8px}
+input,select,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px}
+#q{flex:1 1 280px;font-size:1.05rem}button{cursor:pointer}:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line)}
+th{text-align:left;font-size:.85rem;color:var(--mut);font-weight:600}th,td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.r{cursor:pointer}tr.r:hover{background:var(--soft)}td.o button{all:unset;cursor:pointer;font-weight:650}td.o button:focus-visible{outline:2px solid var(--acc)}
+.nw{white-space:nowrap}.t{display:inline-block;padding:1px 8px;border-radius:6px;font-size:.85rem;border:1px solid var(--line)}.t.p{background:var(--soft);border-color:var(--acc)}.t.x{border-color:#c5443c;color:#c5443c}
+dialog{width:min(1000px,96vw);max-height:94vh;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:0}dialog::backdrop{background:#0009}
+.in{padding:20px;display:grid;gap:20px;grid-template-columns:1fr 1fr}.in h2{margin:0;font-size:1.3rem}dl{margin:14px 0 0}dt{font-size:.85rem;color:var(--mut)}dd{margin:0 0 10px;overflow-wrap:anywhere}a{color:var(--acc)}
+#cv img{width:100%;height:auto;border:1px solid var(--line);display:block}.cl{position:sticky;top:0;background:var(--card);padding:10px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:flex-end}
+@media(max-width:760px){.in{grid-template-columns:1fr}thead{display:none}table,tbody,tr,td{display:block}tr.r{padding:10px 12px;border-bottom:1px solid var(--line)}td{border:0;padding:1px 0}.bar select{flex:1 1 40%;min-width:0}}
+</style></head><body><main>
+<section id="lock" hidden><h1>Accès privé</h1><p id="lm" class="mut">Ouvrez le lien complet ou collez la clé.</p><form id="lf" class="bar"><input id="lk" aria-label="Clé d'accès" autocomplete="off"><button>Ouvrir</button></form></section>
+<section id="app" hidden><h1>Mes candidatures</h1><div class="mut" id="cnt" aria-live="polite"></div>
+<div class="bar"><input id="q" type="search" placeholder="Entreprise, poste, ville, e-mail, technologie" aria-label="Rechercher"><select id="ft" aria-label="Public ou privé"><option value="">Public et privé</option><option>Public</option><option>Privé</option></select><select id="fc" aria-label="Canal"><option value="">Tous les canaux</option></select><select id="fs" aria-label="Statut"><option value="">Tous les statuts</option></select><select id="fo" aria-label="Tri"><option value="d">Plus récentes</option><option value="a">Plus anciennes</option><option value="o">Entreprise A-Z</option></select></div>
+<table><thead><tr><th>Date</th><th>Organisme</th><th>Poste</th><th>Type</th><th>Canal</th><th>Statut</th></tr></thead><tbody id="tb"></tbody></table><p id="no" hidden>Aucune candidature trouvée. Essayez un mot plus court ou enlevez un filtre.</p></section></main>
+<dialog id="dg" aria-labelledby="dt"><div class="cl"><button id="dc">Fermer</button></div><div class="in"><div id="inf"></div><div id="cv"></div></div></dialog>
+<script>
+const $=i=>document.getElementById(i),nz=s=>(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();let K,D=[],U={};
+const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+async function dec(f){const r=await fetch('f/'+f+'.bin');if(!r.ok)throw Error('net');const b=new Uint8Array(await r.arrayBuffer());return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},K,b.slice(12))}
+async function open_(k){K=await crypto.subtle.importKey('raw',Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt']);D=JSON.parse(new TextDecoder().decode(await dec('d')));try{localStorage.setItem('suivi-k',k)}catch{}
+D.forEach(e=>e.s=nz(Object.entries(e).filter(([k])=>!['n','iso','cv','autres','link'].includes(k)).map(x=>x[1]).join(' ')));
+for(const[i,k]of[['fc','ch'],['fs','sg']]){D.forEach(e=>e.sg=/refus/i.test(e.st)?'Refusé':/vu/i.test(e.st)?"Vu par l'employeur":/entretien|test/i.test(e.st)?'Test ou entretien':'Envoyé');[...new Set(D.map(e=>e[k]))].sort().forEach(v=>$(i).append(el('option',v)))}
+$('lock').hidden=true;$('app').hidden=false;draw()}
+function draw(){const w=nz($('q').value).split(/\s+/).filter(Boolean),o=$('fo').value;let r=D.filter(e=>w.every(x=>e.s.includes(x))&&(!$('ft').value||e.type==$('ft').value)&&(!$('fc').value||e.ch==$('fc').value)&&(!$('fs').value||e.sg==$('fs').value));
+r=[...r].sort((a,b)=>o=='o'?a.org.localeCompare(b.org,'fr'):o=='a'?a.iso.localeCompare(b.iso)||b.n-a.n:b.iso.localeCompare(a.iso)||a.n-b.n);
+$('cnt').textContent=r.length+' sur '+D.length+' candidatures';$('no').hidden=r.length>0;$('tb').replaceChildren(...r.map(e=>{const t=el('tr',null,'r'),o=el('td',null,'o'),b=el('button',e.org);o.append(b);const y=el('td');y.append(el('span',e.type,'t'+(e.type=='Public'?' p':'')));const s=el('td');s.append(el('span',e.st,'t'+(e.sg=='Refusé'?' x':'')));t.append(el('td',e.d,'nw'),o,el('td',e.job),y,el('td',e.ch),s);t.onclick=()=>show(e);return t}))}
+async function show(e){const i=$('inf'),h=el('h2',e.org),l=el('dl');h.id='dt';i.replaceChildren(h,el('div',e.job),l);const add=(k,v,href)=>{if(!v)return;l.append(el('dt',k));const d=el('dd');if(href){const a=el('a',v);a.href=href;a.target='_blank';a.rel='noopener noreferrer';d.append(a)}else d.textContent=v;l.append(d)};
+add('Date',e.d);add('Type',e.type);add('Statut',e.st);add('Canal',e.ch);add('Ville',e.city);add('Domaine',e.dom);add('Expérience demandée',e.exp);add('Référence',e.ref);add('Contact',e.mail,e.mail&&'mailto:'+e.mail);if(e.link)add('Offre',"Ouvrir l'offre (peut être fermée)",e.link);add('Notes',e.note);add("Détail de l'envoi",e.det);
+if(e.autres.length){l.append(el('dt','Autres candidatures chez eux'));e.autres.forEach(n=>{const x=D.find(z=>z.n==n),d=el('dd'),b=el('button',x.d+' : '+x.job);b.onclick=()=>show(x);d.append(b);l.append(d)})}
+const c=$('cv');c.dataset.n=e.n;c.replaceChildren(el('p',e.cv?'Chargement du CV…':'CV : '+e.nocv,'mut'));if(!$('dg').open)$('dg').showModal();$('dg').scrollTop=0;
+if(e.cv)try{U[e.cv]??=URL.createObjectURL(new Blob([await dec(e.cv)],{type:'image/webp'}));if(c.dataset.n!=e.n)return;const a=el('a'),m=el('img');m.src=a.href=U[e.cv];a.target='_blank';m.alt='CV envoyé à '+e.org;a.append(m);c.replaceChildren(el('p','CV envoyé ('+e.cvn+'). Touchez pour agrandir.','mut'),a)}catch{c.replaceChildren(el('p',"L'image du CV n'a pas pu être chargée. Vérifiez la connexion et rouvrez la fiche.",'mut'))}}
+$('dc').onclick=()=>$('dg').close();$('dg').onclick=e=>{if(e.target==$('dg'))$('dg').close()};['q','ft','fc','fs','fo'].forEach(i=>$(i).addEventListener('input',draw));
+const go=k=>open_(k).catch(()=>{$('lock').hidden=false;if(k)$('lm').textContent="Cette clé n'ouvre pas la page. Vérifiez le lien complet."});
+$('lf').onsubmit=e=>{e.preventDefault();go($('lk').value.trim().split('#').pop())};let k0=location.hash.slice(1);try{k0=k0||localStorage.getItem('suivi-k')}catch{}k0?go(k0):$('lock').hidden=false;
+</script></body></html>
